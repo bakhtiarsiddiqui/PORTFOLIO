@@ -14,7 +14,7 @@
 </p>
 
 <p>
-  <a href="#-live-demo"><b>Live Demo</b></a> ·
+  <a href="#-live-demo"><b>Live Here</b></a> ·
   <a href="#-features"><b>Features</b></a> ·
   <a href="#-featured-projects"><b>Projects</b></a> ·
   <a href="#-getting-started"><b>Getting Started</b></a> ·
@@ -33,9 +33,8 @@ I ship ML systems across **NLP, computer vision, and applied data science** — 
 
 ## 🖥️ Live Demo
 
-> 🚧 Not deployed yet? Spin it up locally in 60 seconds — see [Getting Started](#-getting-started) — or deploy the `dist/` folder to **Vercel** / **Netlify** / **GitHub Pages** in one click once ready, then drop the link here:
->
-> **[your-portfolio-url.com](#)**
+
+[> **[your-portfolio-url.com](#)**](https://portfoliobakhtiar.vercel.app/)
 
 ## 🚀 Features
 
