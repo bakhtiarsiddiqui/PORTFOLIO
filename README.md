@@ -31,10 +31,9 @@ This is the source for my personal portfolio — a fast, animated, single‑page
 
 I ship ML systems across **NLP, computer vision, and applied data science** — this repo is where I also get to obsess over motion, layout, and interaction design.
 
-## 🖥️ Live Demo
+## 🖥️ LIVE Here
 
-
-[> **[your-portfolio-url.com](#)**](https://portfoliobakhtiar.vercel.app/)
+(https://portfoliobakhtiar.vercel.app/)
 
 ## 🚀 Features
 
