@@ -129,32 +129,6 @@ PORTFOLIO/
 └── package.json
 ```
 
-## ⚡ Getting Started
-
-```bash
-# 1. Clone the repo
-git clone https://github.com/bakhtiarsiddiqui/PORTFOLIO.git
-cd PORTFOLIO
-
-# 2. Install dependencies
-npm install
-
-# 3. Run the dev server
-npm run dev
-```
-
-Then open **http://localhost:5173** — the site hot‑reloads as you edit.
-
-<details>
-<summary><b>Other scripts</b></summary>
-
-```bash
-npm run build     # Production build → dist/
-npm run preview   # Preview the production build locally
-npm run lint      # Lint with oxlint
-```
-
-</details>
 
 ## 📬 Contact
 
