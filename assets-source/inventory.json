@@ -1,0 +1,197 @@
+[
+  {
+    "id": "CHR_00",
+    "name": "sovereign",
+    "path": "public/models/sovereign.glb",
+    "source": "assets-source/blender/characters/sovereign.blend",
+    "before": 885232,
+    "bytes": 365892,
+    "triangles": 16108,
+    "materials": [
+      "onyx",
+      "inlay",
+      "violet",
+      "velvet",
+      "skin",
+      "silk",
+      "ink",
+      "wine"
+    ],
+    "joints": 19,
+    "clips": [
+      "idle",
+      "blink",
+      "greeting",
+      "command"
+    ]
+  },
+  {
+    "id": "CHR_01",
+    "name": "consul",
+    "path": "public/models/consul.glb",
+    "source": "assets-source/blender/characters/consul.blend",
+    "before": 851712,
+    "bytes": 331208,
+    "triangles": 12764,
+    "materials": [
+      "silk",
+      "onyx",
+      "steel",
+      "pearl",
+      "ink",
+      "skin",
+      "wine",
+      "basalt"
+    ],
+    "joints": 22,
+    "clips": [
+      "idle",
+      "blink",
+      "greeting",
+      "command",
+      "attention",
+      "banner_raise",
+      "banner_hold",
+      "banner_slam",
+      "banner_reset"
+    ]
+  },
+  {
+    "id": "CHR_02",
+    "name": "warden",
+    "path": "public/models/warden.glb",
+    "source": "assets-source/blender/characters/warden.blend",
+    "before": 806892,
+    "bytes": 315740,
+    "triangles": 13248,
+    "materials": [
+      "cobalt",
+      "onyx",
+      "steel",
+      "ice",
+      "ink"
+    ],
+    "joints": 20,
+    "clips": [
+      "idle",
+      "blink",
+      "greeting",
+      "command",
+      "attention",
+      "banner_raise",
+      "banner_hold",
+      "banner_slam",
+      "banner_reset"
+    ]
+  },
+  {
+    "id": "CHR_03",
+    "name": "strategist",
+    "path": "public/models/strategist.glb",
+    "source": "assets-source/blender/characters/strategist.blend",
+    "before": 843300,
+    "bytes": 337380,
+    "triangles": 14868,
+    "materials": [
+      "wine",
+      "onyx",
+      "inlay",
+      "amber",
+      "skin",
+      "ink",
+      "silk"
+    ],
+    "joints": 20,
+    "clips": [
+      "idle",
+      "blink",
+      "greeting",
+      "command",
+      "attention",
+      "banner_raise",
+      "banner_hold",
+      "banner_slam",
+      "banner_reset"
+    ]
+  },
+  {
+    "id": "CHR_04",
+    "name": "duchess",
+    "path": "public/models/duchess.glb",
+    "source": "assets-source/blender/characters/duchess.blend",
+    "before": 802184,
+    "bytes": 310736,
+    "triangles": 12580,
+    "materials": [
+      "wine",
+      "onyx",
+      "inlay",
+      "ink",
+      "skin",
+      "silk"
+    ],
+    "joints": 20,
+    "clips": [
+      "idle",
+      "blink",
+      "greeting",
+      "command",
+      "attention",
+      "banner_raise",
+      "banner_hold",
+      "banner_slam",
+      "banner_reset"
+    ]
+  },
+  {
+    "id": "CHR_05",
+    "name": "herald",
+    "path": "public/models/herald.glb",
+    "source": "assets-source/blender/characters/herald.blend",
+    "before": 787344,
+    "bytes": 313196,
+    "triangles": 13208,
+    "materials": [
+      "navy",
+      "onyx",
+      "inlay",
+      "pearl",
+      "skin",
+      "wine",
+      "ink"
+    ],
+    "joints": 20,
+    "clips": [
+      "idle",
+      "blink",
+      "greeting",
+      "command",
+      "attention",
+      "banner_raise",
+      "banner_hold",
+      "banner_slam",
+      "banner_reset"
+    ]
+  },
+  {
+    "id": "ENV_00",
+    "name": "audience",
+    "path": "public/models/audience.glb",
+    "source": "assets-source/blender/environments/audience.blend",
+    "before": 4232616,
+    "bytes": 2570360,
+    "triangles": 130636,
+    "materials": [
+      "basalt",
+      "limestone",
+      "bronze",
+      "inlay",
+      "velvet",
+      "navy",
+      "glass",
+      "onyx",
+      "violet"
+    ],
+    "clips": []
+  }
+]

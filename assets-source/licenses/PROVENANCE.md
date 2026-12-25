@@ -1,0 +1,2 @@
+# Provenance
+The Blender models, skin weights, actions, material definitions and Three.js rendering code were created for this project. The PNG sheets are three-view studies rendered from the original GLBs. No franchise images or downloaded models are embedded. The source generators and exports carry no additional standalone license. Blender, glTF Transform and Meshoptimizer are tools with their respective upstream licenses. The two legacy proxy GLBs are outside this asset set.
