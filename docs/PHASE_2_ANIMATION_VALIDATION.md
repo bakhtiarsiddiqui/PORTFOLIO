@@ -1,0 +1,6 @@
+# Rig and interaction checks
+The export pass strips redundant Blender samples on unrelated joints. Idle affects spine scale, cloak and wings. Blink scales paired eye joints. The Sovereign uses local eye, neck and head offsets and a double-click greeting. A selection starts command. On the left and right posts, attention blends with the banner arm. The grip carries the pole, cloth and generated label. The 0.24 s downstroke marker in the 0.48 s slam starts the GSAP transition. Exit drives reset and the lock ignores duplicate requests.
+
+Vitest decodes every runtime GLB. It checks counts, UV presence, joint counts, blink deformation, seated knee coordinates and grip height. The knee is 0.842 units above the root and projects 0.65 units forward. All five grip heights drop more than 0.2 units from hold to impact, then return to 1.497 at reset. The production browser sample measured head yaw around −0.235 and +0.23 radians at opposite viewport edges.
+
+The four secondary destinations reuse the transition with individual tints. Distinct feather, codex, veil and seal simulations remain unfinished. The short attention actions need more character-specific timing and hand contact. Dedicated finger chains, facial blend shapes, natural weight transfer and cloth deformation remain open.

@@ -1,45 +1,70 @@
 import { expect, test } from '@playwright/test';
 import type { Page, TestInfo } from '@playwright/test';
 
-const banner = (page: Page) => page.getByRole('button', { name: 'Enter the Hall of Conquests to explore projects' });
+const banner = (page: Page) =>
+  page.getByRole('button', {
+    name: 'Enter the Hall of Conquests to explore projects',
+  });
 const screenshot = (page: Page, info: TestInfo, name: string) =>
   page.screenshot({ path: info.outputPath(name + '.png') });
 
-test('rendered throne interaction, synchronized transition and history', async ({ page }, info) => {
+test('rendered throne interaction, synchronized transition and history', async ({
+  page,
+}, info) => {
   const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  await expect(banner(page)).toHaveAttribute('data-state', 'idle', { timeout: 20_000 });
+  await expect(page.locator('.status')).toHaveText('', { timeout: 20_000 });
   await expect(page.locator('canvas')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Audio off' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: 'Audio off' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
   await screenshot(page, info, '01-throne');
-  const renderer = await page.locator('.world-canvas canvas').evaluate((canvas: HTMLCanvasElement) => {
-    const gl = canvas.getContext('webgl2');
-    const debug = gl?.getExtension('WEBGL_debug_renderer_info');
-    return gl && debug ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)) : 'Unavailable';
-  });
-  const timing = await page.evaluate(() => new Promise<{ frames: number; fps: number; medianMs: number; p95Ms: number }>(resolve => {
-    const intervals: number[] = [];
-    requestAnimationFrame(start => {
-      let previous = start;
-      const frame = (time: number) => {
-        intervals.push(time - previous);
-        previous = time;
-        if (time - start < 2000) requestAnimationFrame(frame);
-        else {
-          const ordered = intervals.sort((a, b) => a - b);
-          resolve({
-            frames: ordered.length, fps: ordered.length * 1000 / (time - start),
-            medianMs: ordered[Math.floor(ordered.length / 2)],
-            p95Ms: ordered[Math.max(0, Math.ceil(ordered.length * .95) - 1)],
-          });
-        }
-      };
-      requestAnimationFrame(frame);
+  const renderer = await page
+    .locator('.world-canvas canvas')
+    .evaluate((canvas: HTMLCanvasElement) => {
+      const gl = canvas.getContext('webgl2');
+      const debug = gl?.getExtension('WEBGL_debug_renderer_info');
+      return gl && debug
+        ? String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))
+        : 'Unavailable';
     });
-  }));
-  await info.attach('frame-pacing', { body: JSON.stringify({ renderer, ...timing }, null, 2), contentType: 'application/json' });
+  const timing = await page.evaluate(
+    () =>
+      new Promise<{
+        frames: number;
+        fps: number;
+        medianMs: number;
+        p95Ms: number;
+      }>((resolve) => {
+        const intervals: number[] = [];
+        requestAnimationFrame((start) => {
+          let previous = start;
+          const frame = (time: number) => {
+            intervals.push(time - previous);
+            previous = time;
+            if (time - start < 2000) requestAnimationFrame(frame);
+            else {
+              const ordered = intervals.sort((a, b) => a - b);
+              resolve({
+                frames: ordered.length,
+                fps: (ordered.length * 1000) / (time - start),
+                medianMs: ordered[Math.floor(ordered.length / 2)],
+                p95Ms:
+                  ordered[Math.max(0, Math.ceil(ordered.length * 0.95) - 1)],
+              });
+            }
+          };
+          requestAnimationFrame(frame);
+        });
+      }),
+  );
+  await info.attach('frame-pacing', {
+    body: JSON.stringify({ renderer, ...timing }, null, 2),
+    contentType: 'application/json',
+  });
   console.log('Throne room frame pacing', { renderer, ...timing });
   await page.mouse.move(1250, 170);
   await page.waitForTimeout(450);
@@ -49,15 +74,24 @@ test('rendered throne interaction, synchronized transition and history', async (
   await page.waitForTimeout(800);
   await screenshot(page, info, '03-banner-raised');
   await page.mouse.move(700, 650);
-  await expect(banner(page)).toHaveAttribute('data-state', 'idle', { timeout: 3000 });
-  await banner(page).evaluate(button => { (button as HTMLButtonElement).click(); (button as HTMLButtonElement).click(); });
+  await expect(banner(page)).toHaveAttribute('data-state', 'idle', {
+    timeout: 3000,
+  });
+  await banner(page).evaluate((button) => {
+    (button as HTMLButtonElement).click();
+    (button as HTMLButtonElement).click();
+  });
   await expect(banner(page)).toHaveAttribute('data-state', 'transition');
   await screenshot(page, info, '04-frost-fracture');
   await expect(page).toHaveURL('/projects');
   await expect(page.locator('main')).toBeFocused();
-  await expect(page.getByRole('heading', { name: 'Hall of Conquests' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Hall of Conquests' }),
+  ).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'SandeshVani' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'SandeshVani' }),
+  ).toBeVisible();
   await screenshot(page, info, '05-projects');
   await page.goBack();
   await expect(page).toHaveURL('/');
@@ -67,17 +101,34 @@ test('rendered throne interaction, synchronized transition and history', async (
   expect(errors).toEqual([]);
 });
 
-for (const [width, height] of [[1920, 1080], [1366, 768], [768, 1024], [390, 844]]) {
-  test(`responsive navigation at ${width} × ${height}`, async ({ browser }, info) => {
-    const context = await browser.newContext({ viewport: { width, height }, hasTouch: width <= 768, reducedMotion: 'reduce' });
+for (const [width, height] of [
+  [1920, 1080],
+  [1366, 768],
+  [768, 1024],
+  [390, 844],
+]) {
+  test(`responsive navigation at ${width} × ${height}`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      hasTouch: width <= 768,
+      reducedMotion: 'reduce',
+    });
     try {
       const page = await context.newPage();
       await page.goto('/');
       await expect(banner(page)).toBeInViewport();
-      await expect(page.getByRole('button', { name: 'Reduce motion' })).toHaveAttribute('aria-pressed', 'true');
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await expect(
+        page.getByRole('button', { name: 'Reduce motion' }),
+      ).toHaveAttribute('aria-pressed', 'true');
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
       if (width === 390) {
-        await expect(banner(page)).toHaveAttribute('data-state', 'idle', { timeout: 20_000 });
+        await expect(page.locator('.status')).toHaveText('', {
+          timeout: 20_000,
+        });
         await screenshot(page, info, '06-mobile');
         await banner(page).tap();
       } else {
@@ -85,31 +136,43 @@ for (const [width, height] of [[1920, 1080], [1366, 768], [768, 1024], [390, 844
         await page.keyboard.press('Enter');
       }
       await expect(page).toHaveURL('/projects');
-      await expect(page.getByText('Project details', { exact: false }).first()).toBeVisible();
+      await expect(
+        page.getByText('Project details', { exact: false }).first(),
+      ).toBeVisible();
     } finally {
       await context.close();
     }
   });
 }
 
-test('failed GLB retains the gateway and direct portfolio', async ({ page }) => {
-  await page.route('**/models/frost_warden_proxy.glb', route => route.abort());
+test('failed GLB retains the gateway and direct portfolio', async ({
+  page,
+}) => {
+  await page.route('**/models/warden.glb', (route) => route.abort());
   await page.goto('/');
-  await expect(page.getByRole('status')).toContainText('3D hall is unavailable');
+  await expect(page.getByRole('status')).toContainText(
+    '3D hall is unavailable',
+  );
   await banner(page).click();
   await expect(page).toHaveURL('/projects');
   await page.goto('/portfolio');
-  await expect(page.getByRole('heading', { name: 'Featured Work' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Featured Work' }),
+  ).toBeVisible();
 });
 
 test('direct route cancels a pending selection', async ({ page }) => {
   await page.goto('/portfolio');
   await page.getByRole('link', { name: 'Return to the throne' }).click();
   await expect(banner(page)).toHaveAttribute('data-state', 'idle');
-  await banner(page).evaluate(button => (button as HTMLButtonElement).click());
+  await banner(page).evaluate((button) =>
+    (button as HTMLButtonElement).click(),
+  );
   await page.goBack();
   await expect(page).toHaveURL('/portfolio');
-  await expect(page.getByRole('heading', { name: 'Featured Work' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Featured Work' }),
+  ).toBeVisible();
 });
 
 test('audio is opt-in and can be turned off', async ({ page }) => {
@@ -122,26 +185,65 @@ test('audio is opt-in and can be turned off', async ({ page }) => {
   await expect(audio).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('unsupported WebGL still exposes the portfolio routes', async ({ page }) => {
+test('unsupported WebGL still exposes the portfolio routes', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...args: unknown[]) {
-      return type.startsWith('webgl') ? null : Reflect.apply(getContext, this, [type, ...args]);
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      ...args: unknown[]
+    ) {
+      return type.startsWith('webgl')
+        ? null
+        : Reflect.apply(getContext, this, [type, ...args]);
     } as typeof HTMLCanvasElement.prototype.getContext;
   });
   await page.goto('/');
-  await expect(page.getByRole('status')).toContainText('3D hall is unavailable');
-  await page.getByRole('link', { name: 'Skip to projects', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Chargeback Sentinel' })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText(
+    '3D hall is unavailable',
+  );
+  await page
+    .getByRole('link', { name: 'Skip to projects', exact: true })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'Chargeback Sentinel' }),
+  ).toBeVisible();
 });
 
-test('the 3D banner hit area presents and opens the gateway', async ({ page }) => {
+test('the 3D banner hit area presents and opens the gateway', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expect(banner(page)).toHaveAttribute('data-state', 'idle');
   // The initial camera projects the center of the skinned cloth to this point.
-  await page.mouse.move(921, 447);
+  await page.mouse.move(1015, 490);
   await expect(banner(page)).toHaveAttribute('data-state', 'present');
-  await page.mouse.click(921, 447);
+  await page.mouse.click(1015, 490);
   await expect(page).toHaveURL('/projects');
 });
+
+for (const [label, anchor] of [
+  ['About', 'about'],
+  ['Tech Stack', 'skills'],
+  ['Experience', 'capabilities'],
+  ['Contact', 'contact'],
+]) {
+  test(
+    label + ' guardian presents and reaches original content',
+    async ({ page }) => {
+      await page.goto('/');
+      await expect(page.locator('.status')).toHaveText('', { timeout: 20000 });
+      const guardian = page.getByRole('button', { name: label, exact: true });
+      await guardian.focus();
+      await expect(guardian).toHaveAttribute('data-state', 'present');
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL('/portfolio#' + anchor);
+      await expect(page.locator('#' + anchor)).toBeFocused();
+      await page.goBack();
+      await expect(page).toHaveURL('/');
+    },
+  );
+}
