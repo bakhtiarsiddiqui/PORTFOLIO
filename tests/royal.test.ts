@@ -45,10 +45,35 @@ it.each(inventory)(
         .getWorldPosition(new Vector3());
       expect(knee.z).toBeGreaterThan(0.6);
       expect(knee.y).toBeCloseTo(0.842, 2);
+      const wrist = scene.getObjectByName('Hand1')!;
+      for (const name of ['command', 'greeting']) {
+        const duration = animations.find(
+          (clip) => clip.name === name,
+        )!.duration;
+        let peak = 0;
+        for (let i = 0; i < 50; i++) {
+          play(name, (duration * i) / 50);
+          const y = wrist.getWorldPosition(new Vector3()).y;
+          expect(y).toBeGreaterThan(1.27);
+          peak = Math.max(peak, y);
+        }
+        expect(peak).toBeGreaterThan(1.54);
+      }
       return;
     }
     const grip = scene.getObjectByName('BannerGrip')!;
     const height = () => grip.getWorldPosition(new Vector3()).y;
+    for (const clip of animations.filter((clip) =>
+      clip.name.startsWith('banner_'),
+    )) {
+      for (let i = 0; i < 50; i++) {
+        play(clip.name, (clip.duration * i) / 50);
+        expect(height() - 1.477).toBeGreaterThanOrEqual(0);
+        expect(
+          new Vector3(0, 1, 0).transformDirection(grip.matrixWorld).y,
+        ).toBeGreaterThan(0.999);
+      }
+    }
     play('banner_hold', 0.35);
     const raised = height();
     play('banner_slam', impactTime);

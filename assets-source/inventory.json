@@ -4,18 +4,18 @@
     "name": "sovereign",
     "path": "public/models/sovereign.glb",
     "source": "assets-source/blender/characters/sovereign.blend",
-    "before": 885232,
-    "bytes": 365892,
-    "triangles": 16108,
+    "before": 2581620,
+    "bytes": 1079776,
+    "triangles": 65456,
     "materials": [
       "onyx",
       "inlay",
       "violet",
       "velvet",
       "skin",
-      "silk",
       "ink",
-      "wine"
+      "silk",
+      "pearl"
     ],
     "joints": 19,
     "clips": [
@@ -30,9 +30,9 @@
     "name": "consul",
     "path": "public/models/consul.glb",
     "source": "assets-source/blender/characters/consul.blend",
-    "before": 851712,
-    "bytes": 331208,
-    "triangles": 12764,
+    "before": 2688000,
+    "bytes": 1121528,
+    "triangles": 68080,
     "materials": [
       "silk",
       "onyx",
@@ -40,7 +40,7 @@
       "pearl",
       "ink",
       "skin",
-      "wine",
+      "inlay",
       "basalt"
     ],
     "joints": 22,
@@ -61,15 +61,14 @@
     "name": "warden",
     "path": "public/models/warden.glb",
     "source": "assets-source/blender/characters/warden.blend",
-    "before": 806892,
-    "bytes": 315740,
-    "triangles": 13248,
+    "before": 1963820,
+    "bytes": 789956,
+    "triangles": 44496,
     "materials": [
       "cobalt",
       "onyx",
       "steel",
-      "ice",
-      "ink"
+      "ice"
     ],
     "joints": 20,
     "clips": [
@@ -89,9 +88,9 @@
     "name": "strategist",
     "path": "public/models/strategist.glb",
     "source": "assets-source/blender/characters/strategist.blend",
-    "before": 843300,
-    "bytes": 337380,
-    "triangles": 14868,
+    "before": 1678644,
+    "bytes": 685664,
+    "triangles": 38576,
     "materials": [
       "wine",
       "onyx",
@@ -99,7 +98,8 @@
       "amber",
       "skin",
       "ink",
-      "silk"
+      "silk",
+      "pearl"
     ],
     "joints": 20,
     "clips": [
@@ -119,15 +119,17 @@
     "name": "duchess",
     "path": "public/models/duchess.glb",
     "source": "assets-source/blender/characters/duchess.blend",
-    "before": 802184,
-    "bytes": 310736,
-    "triangles": 12580,
+    "before": 2159308,
+    "bytes": 892376,
+    "triangles": 51912,
     "materials": [
       "wine",
       "onyx",
       "inlay",
       "ink",
       "skin",
+      "pearl",
+      "violet",
       "silk"
     ],
     "joints": 20,
@@ -148,17 +150,16 @@
     "name": "herald",
     "path": "public/models/herald.glb",
     "source": "assets-source/blender/characters/herald.blend",
-    "before": 787344,
-    "bytes": 313196,
-    "triangles": 13208,
+    "before": 1830860,
+    "bytes": 740040,
+    "triangles": 41944,
     "materials": [
       "navy",
       "onyx",
       "inlay",
       "pearl",
       "skin",
-      "wine",
-      "ink"
+      "wine"
     ],
     "joints": 20,
     "clips": [
@@ -178,9 +179,9 @@
     "name": "audience",
     "path": "public/models/audience.glb",
     "source": "assets-source/blender/environments/audience.blend",
-    "before": 4232616,
-    "bytes": 2570360,
-    "triangles": 130636,
+    "before": 4807292,
+    "bytes": 2890204,
+    "triangles": 144064,
     "materials": [
       "basalt",
       "limestone",
@@ -190,7 +191,8 @@
       "navy",
       "glass",
       "onyx",
-      "violet"
+      "violet",
+      "pearl"
     ],
     "clips": []
   }

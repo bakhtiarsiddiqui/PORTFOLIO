@@ -1,5 +1,6 @@
 """Court costume plates and weighted character assemblies. Z up, faces -Y."""
 import forge as f
+import regalia
 from forge import b, box, oval, rod, spire, ring, gem, pi, sin, cos, Vector
 import sys
 
@@ -49,61 +50,53 @@ def character(index):
             )
         oval("onyx", s * 0.105, -0.132, chest + 0.13, 0.096, 0.055, 0.21, s * 0.43)
         rod(trim, (s * 0.18, -0.16, chest + 0.26), (0, -width, chest - 0.02), 0.017)
+    rod(
+        trim,
+        (0, -0.151, chest - 0.035),
+        (0, -width - 0.045, chest - 0.035),
+        0.099,
+        0.074,
+        12,
+    )
     gem(jewel, 0, -width - 0.03, chest - 0.035, 0.105, 0.112)
     if ice or king or herald:
-        for j in range(5):
-            h = hip + 0.19 + j * 0.093
-            for s in [-1, 1]:
-                rod(
-                    trim,
-                    (0, -width - 0.025, h),
-                    (s * width * 0.77, -width * 0.77, h + 0.145),
-                    0.016,
-                    0.027,
-                )
-                rod(
-                    coat,
-                    (0, -width - 0.023, h + 0.039),
-                    (s * width * 0.77, -width * 0.75, h + 0.18),
-                    0.047,
-                    0.04,
-                )
-                if ice:
-                    rod(
-                        "ice",
-                        (s * 0.06, -width - 0.05, h + 0.035),
-                        (s * width * 0.62, -width * 0.83, h + 0.13),
-                        0.009,
-                        0.004,
-                    )
+        regalia.cuirass(width, hip, coat, trim, ice)
+        rod(
+            trim,
+            (0, -width, chest - 0.033),
+            (0, -width - 0.143, chest - 0.033),
+            0.111,
+            0.073,
+            12,
+        )
+        gem(jewel, 0, -width - 0.114, chest - 0.033, 0.067, 0.129)
+    if ice or king or herald:
         for s in [-1, 1]:
-            for j in range(7):
-                x = s * (0.08 + j * 0.039)
-                oval(
+            for j in range(4):
+                h = hip + 0.045 + j * 0.073
+                regalia.lock(
                     trim,
-                    x,
-                    -width - 0.038,
-                    chest - 0.04 + j * 0.017,
-                    0.016,
-                    0.015,
-                    0.017,
+                    (s * 0.041, -width - 0.022, h),
+                    (s * width, -0.36, h + 0.111),
+                    (s * (width + 0.148), -0.038, h + 0.014),
+                    0.024,
+                )
+                regalia.sweep(
+                    coat,
+                    [
+                        (s * 0.117, -0.171, h),
+                        (s * (width + 0.071), -0.182, h - 0.08),
+                        (s * (width + 0.152), -0.087, h - 0.39),
+                    ],
+                    [0.051, 0.123, 0],
+                    0.45,
+                    5,
                 )
     bind("Cloak", (0, 0.11, chest), "Spine")
-    for i in range(15):
-        t = (i - 7) / 7
-        rod(
-            "velvet" if king else coat,
-            (t * width, 0.14, chest + 0.1),
-            (t * (0.77 if king or lady else 0.52), 0.29 + 0.11 * cos(t * 5), 0.08),
-            0.078,
-            0.106,
-        )
+    if not (lady or consul):
+        regalia.drape(width, "velvet" if king else coat, trim, 0.53 if king else 0.34)
     if lady or consul:
-        for j in range(4):
-            z = 0.055 + j * 0.24
-            r = (0.65 if lady else 0.47) - j * 0.079
-            spire("ink" if j % 2 else coat, 0, 0, z, r, 0.51, r - 0.19, 24)
-            spire(trim, 0, 0, z, r + 0.006, 0.024, r - 0.006, 24)
+        regalia.gown(coat, trim, lady)
     if sage:
         for s in [-1, 1]:
             rod(
@@ -121,8 +114,12 @@ def character(index):
     spire("skin" if not ice else "onyx", 0, 0, chest + 0.1, 0.099, 0.29, 0.103)
     bind("Head", (0, 0, face - 0.16), "Neck")
     helmet = ice or herald
-    oval(coat if helmet else "skin", 0, -0.04, face, 0.21, 0.197, 0.264)
-    if helmet:
+    if ice:
+        regalia.mask(face)
+    elif not helmet:
+        regalia.portrait(face, hair, king, sage, lady)
+    else:
+        oval(coat, 0, -0.04, face, 0.21, 0.197, 0.264)
         for s in [-1, 1]:
             rod(
                 trim,
@@ -145,88 +142,24 @@ def character(index):
                 0.087,
                 0,
             )
-            if ice:
-                for j in range(3):
-                    rod(
-                        "ice",
-                        (s * 0.17, 0.04, face),
-                        (s * (0.32 + 0.068 * j), 0.17, face + 0.34 - j * 0.105),
-                        0.048,
-                        0,
-                        5,
-                    )
         rod(trim, (0, -0.235, face - 0.18), (0, -0.225, face + 0.31), 0.025, 0.053)
-        if herald:
-            oval("wine", 0, 0.13, face + 0.32, 0.075, 0.36, 0.19)
-    else:
-        oval(hair, 0, 0.031, face + 0.07, 0.236, 0.215, 0.253)
-        for j in range(13):
-            t = (j - 6) / 6
-            rod(
-                hair,
-                (t * 0.16, -0.067, face + 0.221),
-                (
-                    t * 0.252 + 0.02,
-                    -0.244 + 0.11 * abs(t),
-                    face + 0.078 - 0.176 * abs(t) ** 4 + 0.03 * sin(j * 3),
-                ),
-                0.069,
-                0.004,
-            )
-        for s in [-1, 1]:
-            for j in range(4):
-                rod(
-                    hair,
-                    (s * 0.182, j * 0.045 - 0.087, face + 0.1),
-                    (
-                        s * (0.236 + 0.022 * j),
-                        0.018 + j * 0.05,
-                        face - (0.65 if lady or consul else 0.26),
-                    ),
-                    0.067,
-                    0.006,
-                )
-            rod(
-                "ink",
-                (s * 0.033, -0.232, face + 0.035),
-                (s * 0.151, -0.182, face + 0.078),
-                0.012,
-                0.005,
-            )
-            gem(trim, s * 0.208, -0.073, face - 0.154, 0.034, 0.064)
-            if sage:
-                ring("inlay", s * 0.087, -0.265, face - 0.007, 0.075, 0.007)
-        oval("skin", 0, -0.234, face - 0.067, 0.019, 0.022, 0.03)
-        oval("wine", 0, -0.213, face - 0.141, 0.046, 0.008, 0.009)
-    if king or lady:
-        spire(trim, 0, 0, face + 0.169, 0.251, 0.083, 0.27, 20)
-        for i in range(14):
-            t = i * pi / 7
-            rod(
-                trim,
-                (0.247 * sin(t), -0.247 * cos(t), face + 0.22),
-                (0.31 * sin(t), -0.31 * cos(t), face + 0.33 + 0.16 * (i % 2)),
-                0.052,
-                0,
-                5,
-            )
-        gem(jewel, 0, -0.279, face + 0.24, 0.06, 0.079)
+        oval("wine", 0, 0.13, face + 0.32, 0.075, 0.36, 0.19)
     for s in [-1, 1]:
         bind("Eye" + str(s), (s * 0.085, -0.215, face - 0.013), "Head")
-        oval("ink", s * 0.085, -0.224, face - 0.009, 0.077, 0.015, 0.036, -s * 0.18)
-        oval(
-            "ice" if ice else "pearl" if herald else "silk",
-            s * 0.085,
-            -0.233,
-            face - 0.015,
-            0.066,
-            0.012,
-            0.026,
-            -s * 0.18,
-        )
-        if not helmet:
-            oval(jewel, s * 0.085, -0.248, face - 0.015, 0.023, 0.009, 0.026)
-            oval("ink", s * 0.085, -0.256, face - 0.015, 0.011, 0.005, 0.019)
+        if ice:
+            regalia.lock(
+                "ice",
+                (s * 0.038, -0.334, face - 0.052),
+                (s * 0.155, -0.315, face + 0.03),
+                (s * 0.253, -0.234, face + 0.048),
+                0.023,
+            )
+        elif herald:
+            oval(
+                "pearl", s * 0.085, -0.233, face - 0.015, 0.066, 0.012, 0.026, -s * 0.18
+            )
+        else:
+            regalia.eye(s, face, jewel)
         side = str(s)
         knee = (s * 0.234, -0.65, hip - 0.058) if king else (s * 0.17, 0, 0.604)
         foot = (knee[0], knee[1] - 0.09, 0.135)
@@ -234,16 +167,33 @@ def character(index):
         rod("onyx", (s * 0.14, 0, hip), knee, 0.155, 0.124)
         bind("Shin" + side, knee, "Thigh" + side)
         rod(coat, knee, foot, 0.134, 0.084)
-        oval(trim, *knee, 0.135, 0.146, 0.155)
-        oval(
-            "onyx",
-            foot[0],
-            foot[1] - (0.015 if consul or lady else 0.087),
-            0.111,
-            0.117,
-            0.215,
-            0.109,
-        )
+        if not (consul or lady):
+            x, y, z = knee
+            regalia.sweep(
+                coat,
+                [
+                    (x, y - 0.12, z + 0.21),
+                    (x, y - 0.15, z + 0.04),
+                    (x, y - 0.153, z - 0.095),
+                    (x, y - 0.16, z - 0.32),
+                ],
+                [0, 0.154, 0.118, 0],
+                0.63,
+                5,
+            )
+            for sign in [-1, 1]:
+                regalia.lock(
+                    trim,
+                    (x, y - 0.217, z - 0.21),
+                    (x + sign * 0.081, y - 0.22, z + 0.02),
+                    (x + sign * 0.14, y - 0.15, z + 0.14),
+                    0.019,
+                )
+            rod(trim, (x, y - 0.13, z), (x, y - 0.248, z), 0.071, 0.061, 12)
+            gem(jewel, x, y - 0.233, z, 0.051, 0.075)
+        else:
+            oval(coat, *knee, 0.115, 0.123, 0.143)
+        regalia.sabaton(foot, coat if not (lady or consul) else "ink", trim)
         for j in range(3):
             spire(
                 trim,
@@ -256,19 +206,12 @@ def character(index):
             )
         if consul:
             bind("Wing" + side, (s * 0.18, 0.2, chest), "Spine")
-            for j in range(12):
-                rod(
-                    "ink" if j % 2 else "basalt",
-                    (s * 0.26, 0.21, chest - 0.025 * j),
-                    (s * (1.14 - 0.037 * j), 0.38, chest + 0.82 - 0.162 * j),
-                    0.113,
-                    0.003,
-                )
+            regalia.plumage(s, chest)
         shoulder = (s * width, 0, chest)
         elbow = (
             s * (0.71 if king else width + 0.12),
             -0.14,
-            chest - (0.17 if king else 0.36),
+            chest - (0.205 if king else 0.36),
         )
         hand = (
             elbow[0],
@@ -277,26 +220,19 @@ def character(index):
         )
         bind("Shoulder" + side, shoulder, "Spine")
         rod(coat, shoulder, elbow, 0.131, 0.107)
-        for j in range(3):
-            radius = (0.245 if ice else 0.156) - j * 0.017
-            oval(
-                trim if j == 1 else coat,
-                s * (width + 0.081),
-                -0.023,
-                chest + 0.013 + j * 0.055,
-                radius * 1.32,
-                radius,
-                radius * 0.62,
-            )
         if king or ice or herald:
-            for j in range(4):
-                rod(
-                    trim if not ice else "ice",
-                    (s * (width + 0.088), -0.012, chest + 0.083),
-                    (s * (width + 0.206 + j * 0.075), 0.024, chest + 0.385 - j * 0.056),
-                    0.075,
-                    0,
-                    5,
+            regalia.mantle(s, width, chest, ice, coat, trim)
+        else:
+            for j in range(3):
+                radius = (0.245 if ice else 0.156) - j * 0.017
+                oval(
+                    trim if j == 1 else coat,
+                    s * (width + 0.081),
+                    -0.023,
+                    chest + 0.013 + j * 0.055,
+                    radius * 1.32,
+                    radius,
+                    radius * 0.62,
                 )
         bind("Forearm" + side, elbow, "Shoulder" + side)
         rod("onyx", elbow, hand, 0.113, 0.071)
@@ -306,17 +242,26 @@ def character(index):
             Vector(elbow).lerp(Vector(hand), 0.76),
             0.102,
         )
-        bind("Hand" + side, hand, "Forearm" + side)
-        oval(coat, *hand, 0.091, 0.101, 0.091)
-        bind("Digits" + side, hand, "Hand" + side)
-        for j in range(4):
+        for j in range(3):
+            pt = Vector(elbow).lerp(Vector(hand), 0.24 + j * 0.18)
             rod(
-                trim if ice else "onyx",
-                (hand[0] + 0.036 * (j - 1.5), hand[1] - 0.043, hand[2]),
-                (hand[0] + 0.038 * (j - 1.5), hand[1] - 0.14, hand[2] - 0.064),
-                0.024,
-                0.004 if ice else 0.018,
+                coat,
+                pt,
+                pt + Vector((0, -0.102, 0.009)),
+                0.135 - j * 0.01,
+                0.111 - j * 0.009,
             )
+            rod(
+                trim,
+                pt,
+                pt + Vector((0, -0.015, 0.001)),
+                0.14 - j * 0.01,
+                0.139 - j * 0.01,
+            )
+        bind("Hand" + side, hand, "Forearm" + side)
+        oval(coat, *hand, 0.084, 0.091, 0.061)
+        bind("Digits" + side, hand, "Hand" + side)
+        regalia.gauntlet(hand, s, coat, trim, ice, s < 0 and not king)
         if s < 0 and not king:
             bind("BannerGrip", hand, "Hand-1")
             a, y, h = hand
@@ -324,6 +269,18 @@ def character(index):
             rod(trim, (a - 0.85, y, 2.52), (a + 0.09, y, 2.52), 0.027)
             gem(jewel, a, y, 2.79, 0.085, 0.125)
             box(coat, a - 0.42, y, 1.991, 0.76, 0.023, 1.044)
+            for j in range(21):
+                x = a - 0.775 + j * 0.0355
+                bottom = 1.43 - 0.19 * (1 - abs(j - 10) / 10)
+                rod(coat, (x, y, 1.505), (x, y, bottom), 0.026, 0.019, 6)
+                rod(
+                    trim,
+                    (x, y - 0.016, bottom),
+                    (x, y - 0.016, bottom - 0.058),
+                    0.013,
+                    0.006,
+                    5,
+                )
             for dx in [-0.77, -0.07]:
                 box(trim, a + dx, y - 0.02, 1.99, 0.016, 0.026, 1.04)
     mesh = f.join(name)
@@ -388,10 +345,10 @@ def character(index):
     clip(
         "command",
         [0, 35, 100],
-        [("Shoulder1", "r", 0, [0, 0.47, 0]), ("Hand1", "r", 2, [0, 0.31, 0])],
+        [("Shoulder1", "r", 0, [0, -0.39, 0]), ("Hand1", "r", 2, [0, 0.31, 0])],
     )
     if not king:
-        gesture = [0, 0.28, -0.2, -0.45, -0.31, -0.36][index]
+        gesture = [0, -0.16, -0.2, -0.45, -0.31, -0.36][index]
         clip(
             "attention",
             [0, 42, 90, 140],

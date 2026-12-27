@@ -174,6 +174,26 @@ def hall():
         join("Stained glass bay")
 
     for side in [-1, 1]:
+        for x in [1.46, 4.19, 5.87]:
+            a = x * side
+            box("basalt", a, 3.37, 4.3, 0.36, 0.84, 8.6)
+            for offset in [-0.16, 0, 0.16]:
+                spire("limestone", a + offset, 2.91, 0, 0.086, 8, 0.062, 10)
+            for z in [0.21, 0.54, 2.5, 5.16, 7.6]:
+                spire("bronze", a, 3.03, z, 0.371, 0.161, 0.302, 8)
+                spire("inlay", a, 3.03, z + 0.163, 0.299, 0.029, 0.299, 8)
+        for j in range(3):
+            arch(
+                side * 2.82,
+                2.76 + j * 0.11,
+                4.45,
+                1.36 - j * 0.079,
+                2.18 - j * 0.05,
+                "bronze" if j == 1 else "basalt",
+                0.092,
+            )
+        join("Buttresses")
+    for side in [-1, 1]:
         for y in [3.5, 0.2, -3.1, -6.4]:
             x = side * 6.65
             spire("basalt", x, y, 0, 0.72, 8, 0.52, 16)
@@ -231,6 +251,14 @@ def hall():
         box("basalt", 0, 0.4, z + 0.075, 6.9 - i * 0.46, 7 - i * 0.66, 0.15)
         box("inlay", 0, -3.105 + i * 0.33, z + 0.132, 6.91 - i * 0.46, 0.024, 0.024)
         box("velvet", 0, -3.11 + i * 0.33, z + 0.08, 1.95, 0.36, 0.156)
+    for side in [-1, 1]:
+        for j in range(7):
+            x = side * (3.3 - j * 0.225)
+            z = 0.15 * (j + 1)
+            y = -3 + j * 0.33
+            spire("bronze", x, y, z, 0.11, 0.074, 0.08)
+            spire("pearl", x, y, z + 0.074, 0.033, 0.17, 0.032)
+            spire("pearl", x, y, z + 0.24, 0.043, 0.125, 0)
     join("Vault and dais")
     box("onyx", 0, 0.56, 2.6, 1.62, 0.48, 3.15)
     box("velvet", 0, 0.26, 2.64, 1.29, 0.24, 2.55)
@@ -247,9 +275,12 @@ def hall():
             spire("onyx", x, 0.39, 1.05, 0.117, h - 1.05, 0.092)
             spire("inlay", x, 0.39, h, 0.109, 0.55)
             rod("inlay", (x, 0.26, 1.1), (x, 0.26, h), 0.024)
-        for j in range(6):
+        for j in range(4):
             rod(
-                "inlay", (s * 0.66, 0.1, 3.1 + j * 0.16), (0, 0.1, 3.6 + j * 0.16), 0.02
+                "bronze",
+                (s * 0.66, 0.1, 3.1 + j * 0.16),
+                (0, 0.1, 3.6 + j * 0.16),
+                0.009,
             )
     for r in [0.97, 1.09, 1.42]:
         ring("inlay", 0, 0.88, 3.74, r, 0.027)
@@ -267,6 +298,23 @@ def hall():
             0,
         )
     gem("violet", 0, 0.01, 4.13, 0.17, 0.28)
+    for s in [-1, 1]:
+        for j in range(7):
+            x = s * (0.85 + 0.09 * j)
+            rod(
+                "bronze",
+                (s * 0.714, 0.17, 2.61 + 0.12 * j),
+                (x, 0.22, 3.84 + 0.15 * j),
+                0.086,
+                0.004,
+                5,
+            )
+        ring("inlay", s * 0.729, -0.909, 1.85, 0.115, 0.011)
+        for z in [1.23, 2.13]:
+            for i in range(5):
+                oval(
+                    "inlay", s * 0.73 + 0.047 * (i - 2), -0.864, z, 0.014, 0.018, 0.014
+                )
     join("Sunburst cathedra")
     save("audience", "environments")
 
