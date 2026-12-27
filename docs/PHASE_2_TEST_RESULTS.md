@@ -1,5 +1,5 @@
 # Validation
-The clean dependency install used npm ci --offline --no-audit --no-fund in the isolated Phase 1 checkout. npm run build, npm run lint and npm run test passed. Vitest passed 15 cases including the original proxy checks. The production preview passed 14 Chrome Playwright cases. The previous test for an unavailable Warden now intercepts the new model. The projected hit test uses the new banner coordinates.
+The clean dependency install used npm ci --offline --no-audit --no-fund in the isolated feature checkout. npm run build, npm run lint and npm run test passed. Vitest passed 15 cases including the original proxy checks. The production preview passed 14 Chrome Playwright cases. The previous test for an unavailable Warden now intercepts the new model. The projected hit test uses the new banner coordinates.
 
 ```sh
 npm ci

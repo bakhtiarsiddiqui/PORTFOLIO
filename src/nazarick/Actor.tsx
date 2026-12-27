@@ -28,6 +28,16 @@ type Props = {
   onBannerHover: (active: boolean) => void;
 };
 
+// Skeleton clones share GLTF materials. Keep the shader clock with its source
+// so returning from a chamber updates the already compiled uniform.
+const clocks = new WeakMap<Group, { value: number }>();
+function clockFor(model: Group) {
+  const cached = clocks.get(model);
+  if (cached) return cached;
+  const clock = { value: 0 };
+  clocks.set(model, clock);
+  return clock;
+}
 const gaze = new Euler(0, 0, 0, 'YXZ');
 const target = new Quaternion();
 
@@ -44,6 +54,7 @@ export function Actor({
 }: Props) {
   const path = model ?? (kind === 'sovereign' ? 'sovereign' : 'warden');
   const { scene, animations } = useGLTF(`/models/${path}.glb`);
+  const hairTime = clockFor(scene);
   const instance = useMemo(() => {
     const copy = clone(scene);
     copy.traverse((node) => {
@@ -52,9 +63,9 @@ export function Actor({
         node.castShadow = true;
       }
     });
-    finish(copy);
+    finish(copy, kind === 'sovereign' ? hairTime : undefined);
     return copy;
-  }, [scene]);
+  }, [scene, kind, hairTime]);
   const root = useRef<Group>(null!);
   const { actions } = useAnimations(animations, root);
   const head = instance.getObjectByName('Head');
@@ -136,6 +147,7 @@ export function Actor({
   useFrame((_, delta) => {
     const court = useCourt.getState();
     if (kind === 'sovereign' && head && headBind && neck) {
+      if (!court.reduced) hairTime.value += Math.min(delta, 0.05);
       const enabled = !court.reduced && !court.locked;
       tracking.current.x = MathUtils.damp(
         tracking.current.x,

@@ -39,7 +39,8 @@ function relief(kind: string) {
   patterns.set(kind, map);
   return map;
 }
-export function finish(model: Object3D) {
+// Use rest coordinates so the highlight travels with the lock as the head turns.
+export function finish(model: Object3D, hairTime?: { value: number }) {
   model.traverse((node) => {
     if (!(node instanceof Mesh)) return;
     const mat = node.material;
@@ -49,9 +50,66 @@ export function finish(model: Object3D) {
       mat.emissiveIntensity > 1
     )
       return;
+    if (
+      !(node instanceof SkinnedMesh) &&
+      ['limestone', 'basalt', 'bronze', 'inlay'].includes(mat.name)
+    ) {
+      mat.onBeforeCompile = (shader) => {
+        shader.vertexShader =
+          'varying vec3 vStone;\n' +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\nvStone=position;',
+          );
+        shader.fragmentShader =
+          'varying vec3 vStone;\n' +
+          shader.fragmentShader.replace(
+            '#include <map_fragment>',
+            `
+          #include <map_fragment>
+          vec3 p = vStone;
+          float seam = abs(fract(p.y*1.54)-.5);
+          float mottle = sin(p.y*13.+sin(p.x*7.+p.z)*3.)*sin(10.*p.x+p.z*4.);
+          float trace = sin(p.y*87.+sin(p.x*26.)*3.);
+          float patina = .89 + .12*mottle + .045*trace;
+          diffuseColor.rgb *= patina * (.78+.22*smoothstep(0.,.015,seam));
+          diffuseColor.rgb *= mix(vec3(.5,.41,.43),vec3(1.),smoothstep(0.,1.4,p.y));
+        `,
+          );
+      };
+    }
     if (node instanceof SkinnedMesh && mat.name !== 'ink') {
+      const mane = hairTime && mat.name === 'silk';
+      mat.customProgramCacheKey = () => (mane ? 'court-mane' : 'court-armor');
+
       // Keep specular highlights continuous across the two diffuse bands.
       mat.onBeforeCompile = (shader) => {
+        if (mane) {
+          shader.uniforms.courtTime = hairTime;
+          shader.vertexShader =
+            'uniform float courtTime; varying vec2 vLock;\n' +
+            shader.vertexShader.replace(
+              '#include <begin_vertex>',
+              `
+            #include <begin_vertex>
+            vLock=uv;
+            float swing = (1.-smoothstep(1.45,1.92,position.y))*smoothstep(.09,.16,abs(position.x));
+            transformed.x += .019*swing*sin(courtTime*1.75+position.y*6.);
+          `,
+            );
+          shader.fragmentShader =
+            'varying vec2 vLock;\n' +
+            shader.fragmentShader.replace(
+              '#include <map_fragment>',
+              `
+            #include <map_fragment>
+            float ribbon=sin(vLock.x*75.4+vLock.y*1.5);
+            float glint=1.-smoothstep(.01,.095,abs(vLock.y-.38+.015*ribbon));
+            diffuseColor.rgb *= mix(vec3(1.,.97,.95),vec3(.52,.58,.81),smoothstep(.42,.98,vLock.y));
+            diffuseColor.rgb *= .88+.095*ribbon+.26*glint;
+          `,
+            );
+        }
         shader.fragmentShader = shader.fragmentShader.replace(
           '#include <opaque_fragment>',
           `

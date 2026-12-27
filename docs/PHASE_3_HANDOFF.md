@@ -1,2 +1,3 @@
-# Gate before Phase 3
-Keep production work in Phase 2 pending art approval. Commission or sculpt original heads and hands, replace rigid garments with weighted panels, polish individual signature poses and VFX, review pole and wrist contacts throughout slam and recovery, and validate seated contact from multiple angles. Finish modular architecture, material atlases, baked lighting, device LODs and physical-device profiling. Retest Safari and Firefox. Preserve the existing accessible routes, action names and impact event when replacing rigs.
+# Phase 3 handoff
+
+The owner accepted the rendered direction. Preserve the five selection labels, the 0.24 s impact, independent direct portfolio access and reduced-motion alternatives. Use dedicated chamber paths with a cancelable reveal and HTML fallback. Keep project evidence separate from unverified links.
