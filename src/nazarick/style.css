@@ -828,3 +828,18 @@
     pointer-events: none;
   }
 }
+.gate-art {
+  height: 115vmin;
+  width: 115vmin;
+  flex-shrink: 0;
+  fill: none;
+  stroke: #ffe4a0;
+  filter: drop-shadow(0 0 12px #ff943994);
+}
+.gate-art.consul { stroke: #ece1ff; fill: #120d21ed; }
+.gate-art.duchess { stroke: #ef9684; fill: #810b2acc; }
+.gate-art.herald { stroke-width: 3; }
+.legacy-portfolio .site-shell { --text-muted: #a6b1cb; }
+.nazarick .menu { max-height: calc(100svh - 100px); overflow-y: auto; }
+.nazarick .menu a { padding-block: 5px; }
+[data-reduced='true'] .project-card:hover { transform: none; }

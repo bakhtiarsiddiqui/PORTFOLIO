@@ -28,6 +28,17 @@ type Court = {
   enter: () => void;
 };
 
+function initialMotion() {
+  if (typeof window === 'undefined') return false;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    return true;
+  try {
+    return localStorage.getItem('court.reduce') === 'true';
+  } catch {
+    return false;
+  }
+}
+
 export const useCourt = create<Court>((set, get) => ({
   section: 'Projects',
   choose: (section) =>
@@ -42,9 +53,7 @@ export const useCourt = create<Court>((set, get) => ({
   guardian: 'loading',
   scene: 'loading',
   locked: false,
-  reduced:
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  reduced: initialMotion(),
   setReduced: (reduced) => set({ reduced }),
   ready: () =>
     set((state) => ({

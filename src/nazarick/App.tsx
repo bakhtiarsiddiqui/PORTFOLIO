@@ -1,4 +1,5 @@
-import { court as roster, member } from './court';
+import { cover } from './cover';
+import { court as roster, member, titles } from './court';
 import {
   Component,
   lazy,
@@ -11,10 +12,11 @@ import {
 } from 'react';
 import type { PointerEvent, ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Gateway } from './Gateway';
 import gsap from 'gsap';
 import { useCourt } from './store';
 import { CourtAudio } from './audio';
-import { projects } from './content';
+import { Rooms } from './Rooms';
 import './style.css';
 
 const World = lazy(() => import('./World'));
@@ -43,12 +45,25 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const home = location.pathname === '/';
-  const project = location.pathname === '/projects';
-  const [quality, setQuality] = useState<import('./quality').Quality>(() =>
-    innerWidth < 800 || navigator.hardwareConcurrency <= 4
-      ? 'LITE'
-      : 'BALANCED',
+  const room = roster.find(
+    (entry) =>
+      location.pathname === entry.url ||
+      (entry.model === 'warden' && location.pathname.startsWith('/projects/')),
   );
+  const project = !!room;
+  const [quality, setQuality] = useState<import('./quality').Quality>(() => {
+    try {
+      const stored = localStorage.getItem('court.quality');
+      if (stored === 'LITE' || stored === 'BALANCED' || stored === 'ULTRA')
+        return stored;
+    } catch {
+      /* Private browsing may deny storage. */
+    }
+    return innerWidth < 800 || navigator.hardwareConcurrency <= 4
+      ? 'LITE'
+      : 'BALANCED';
+  });
+  const menuControl = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState(false);
   const [sound, setSound] = useState(false);
   const [soundError, setSoundError] = useState(false);
@@ -58,63 +73,67 @@ export default function App() {
   const audio = useRef(new CourtAudio());
   const pointer = useRef({ x: 0, y: 0 });
   const veil = useRef<HTMLDivElement>(null);
-  const frost = useRef<HTMLDivElement>(null);
+  const waiting = useRef(false);
   const timeline = useRef<gsap.core.Timeline | gsap.core.Tween>(null);
   const handingOff = useRef(false);
   const main = useRef<HTMLElement>(null);
   const previousKey = useRef(location.key);
   const { reduced, scene, guardian, locked, section } = useCourt();
 
+  useEffect(() => {
+    if (guardian === 'present' && !reduced) audio.current.lift();
+    if (reduced && locked && home && guardian === 'transition')
+      timeline.current?.progress(1);
+  }, [guardian, reduced, locked, home]);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenu(false);
+        menuControl.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [menu]);
   const impact = useCallback(() => {
     const court = useCourt.getState();
-    if (court.guardian !== 'selected' || !veil.current || !frost.current)
-      return;
+    if (court.guardian !== 'selected' || !veil.current) return;
     court.advance('selected', 'transition');
-    audio.current.impact();
-    veil.current.style.backgroundColor = member(court.section).tint;
-    frost.current.style.filter =
-      'hue-rotate(' + (roster.indexOf(member(court.section)) - 2) * 68 + 'deg)';
-    gsap.set(frost.current, {
-      scale: court.reduced ? 1 : 0.16,
-      opacity: court.reduced ? 0 : 1,
+    audio.current.impact(member(court.section).model, court.reduced);
+    timeline.current?.kill();
+    timeline.current = cover(veil.current, court.section, court.reduced, () => {
+      handingOff.current = true;
+      navigate(member(court.section).url);
     });
-    const shards = veil.current.querySelectorAll('.ice-shard');
-    timeline.current = gsap
-      .timeline({
-        onComplete: () => {
-          handingOff.current = true;
-          navigate(member(court.section).url);
-        },
-      })
-      .to(
-        veil.current,
-        {
-          opacity: 1,
-          duration: court.reduced ? 0.16 : 0.52,
-          ease: 'power2.out',
-        },
-        0,
-      )
-      .to(
-        frost.current,
-        { scale: 1, duration: court.reduced ? 0.16 : 0.52, ease: 'power3.out' },
-        0,
-      );
-    if (!court.reduced) {
-      timeline.current.fromTo(
-        shards,
-        { opacity: 1, x: 0, y: 0 },
-        {
-          opacity: 0,
-          duration: 0.5,
-          x: (index) => Math.cos(index * 2.4) * (100 + index * 12),
-          y: (index) => Math.sin(index * 2.4) * (100 + index * 8),
-          ease: 'power3.out',
-        },
-        0,
-      );
-    }
   }, [navigate]);
+
+  const reveal = useCallback(() => {
+    if (!waiting.current || !veil.current) return;
+    waiting.current = false;
+    timeline.current = gsap.to(veil.current, {
+      opacity: 0,
+      duration: useCourt.getState().reduced ? 0.12 : 0.44,
+      onComplete: () => useCourt.getState().clear(),
+    });
+  }, []);
+  useEffect(() => {
+    if (!home || guardian !== 'selected') return;
+    const timeout = window.setTimeout(impact, 1600);
+    return () => window.clearTimeout(timeout);
+  }, [guardian, home, impact]);
+  useEffect(() => {
+    if (!locked || !home) return;
+    const cancel = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      timeline.current?.kill();
+      handingOff.current = false;
+      gsap.set(veil.current, { opacity: 0 });
+      useCourt.getState().clear();
+    };
+    window.addEventListener('keydown', cancel);
+    return () => window.removeEventListener('keydown', cancel);
+  }, [locked, home]);
 
   useLayoutEffect(() => {
     if (previousKey.current === location.key) return;
@@ -123,23 +142,31 @@ export default function App() {
     setMenu(false);
     window.scrollTo({ top: 0, behavior: 'instant' });
     main.current?.focus({ preventScroll: true });
-    if (!home && handingOff.current && veil.current) {
-      timeline.current = gsap.to(veil.current, {
-        opacity: 0,
-        duration: useCourt.getState().reduced ? 0.16 : 0.44,
-        onComplete: () => useCourt.getState().clear(),
-      });
-    } else {
+    waiting.current = !!(project && handingOff.current);
+    if (!waiting.current) {
       gsap.set(veil.current, { opacity: 0 });
-      if (home) useCourt.getState().enter();
-      else useCourt.getState().clear();
+      if (home) {
+        useCourt.getState().enter();
+        if (!useCourt.getState().reduced)
+          timeline.current = gsap.fromTo(
+            veil.current,
+            { opacity: 0.65 },
+            { opacity: 0, duration: 0.3 },
+          );
+      } else useCourt.getState().clear();
     }
     handingOff.current = false;
     Object.assign(pointer.current, { x: 0, y: 0 });
     meshHovered.current = false;
     focused.current = false;
     hovered.current = false;
-  }, [location.key, home, project]);
+    // Content is synchronous HTML. Release even when WebGL creation fails.
+    const fallback = window.setTimeout(reveal, 1300);
+    return () => {
+      window.clearTimeout(fallback);
+      waiting.current = false;
+    };
+  }, [location.key, home, project, reveal]);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -156,11 +183,11 @@ export default function App() {
 
   useEffect(() => {
     document.title = project
-      ? 'Hall of Conquests — Bakhtiar Siddiqui'
+      ? titles[room!.model] + ' — Bakhtiar Siddiqui'
       : home
         ? 'The Living Throne — Bakhtiar Siddiqui'
         : 'Bakhtiar Siddiqui | ML/AI Engineer';
-  }, [home, project]);
+  }, [home, project, room]);
 
   useEffect(() => {
     if (locked && guardian === 'error' && home) {
@@ -204,13 +231,25 @@ export default function App() {
       .hover(hovered.current || focused.current || meshHovered.current);
   }
 
-  function enterProjects(label = useCourt.getState().section) {
+  function enterRoom(label = useCourt.getState().section) {
     useCourt.getState().choose(label);
     const court = useCourt.getState();
     if (!court.select()) return;
-    if (court.reduced || court.scene !== 'ready') impact();
+    // Keep reduced-motion history changes inside the initiating touch gesture.
+    if (court.reduced) {
+      audio.current.impact(member(label).model, true);
+      navigate(member(label).url);
+    } else if (court.scene !== 'ready') impact();
   }
 
+  function updateQuality(value: typeof quality) {
+    setQuality(value);
+    try {
+      localStorage.setItem('court.quality', value);
+    } catch {
+      /* retain the in-memory setting */
+    }
+  }
   async function toggleAudio() {
     if (sound) {
       audio.current.disable();
@@ -232,13 +271,19 @@ export default function App() {
       className={home || project ? 'nazarick' : 'legacy-portfolio'}
       data-reduced={reduced}
     >
-      <a className="court-skip" href={home ? '/projects' : '#court-content'}>
-        {home ? 'Skip directly to projects' : 'Skip to content'}
-      </a>
+      <nav aria-label="Skip links">
+        <a className="court-skip" href={home ? '/projects' : '#court-content'}>
+          {home ? 'Skip directly to projects' : 'Skip to content'}
+        </a>
+      </nav>
       {home || project ? (
         <>
           <header className="site-nav">
-            <Link to="/" className="brand" aria-label="Return to the throne">
+            <Link
+              to="/"
+              className="brand"
+              aria-label="BS. The Living Throne — Return to the throne"
+            >
               BS<span className="gold">.</span>
               <small>THE LIVING THRONE</small>
             </Link>
@@ -251,7 +296,14 @@ export default function App() {
                 Audio {sound ? 'on' : 'off'}
               </button>
               <button
-                onClick={() => useCourt.getState().setReduced(!reduced)}
+                onClick={() => {
+                  useCourt.getState().setReduced(!reduced);
+                  try {
+                    localStorage.setItem('court.reduce', String(!reduced));
+                  } catch {
+                    /* session only */
+                  }
+                }}
                 aria-pressed={reduced}
                 className="nav-button"
               >
@@ -260,6 +312,7 @@ export default function App() {
               <button
                 className="nav-button"
                 onClick={() => setMenu(!menu)}
+                ref={menuControl}
                 aria-expanded={menu}
                 aria-controls="court-menu"
               >
@@ -278,7 +331,7 @@ export default function App() {
               <select
                 value={quality}
                 onChange={(event) =>
-                  setQuality(event.target.value as typeof quality)
+                  updateQuality(event.target.value as typeof quality)
                 }
               >
                 {['LITE', 'BALANCED', 'ULTRA'].map((level) => (
@@ -287,14 +340,20 @@ export default function App() {
               </select>
             </label>
             <Link to="/">Throne Room</Link>
-            <Link to="/projects">Projects</Link>
+            {roster.map((r) => (
+              <Link key={r.url} to={r.url}>
+                {r.label}
+              </Link>
+            ))}
             <Link to="/portfolio">Direct Portfolio</Link>
           </nav>
         </>
       ) : (
-        <Link to="/" className="portfolio-return">
-          Return to the throne
-        </Link>
+        <nav aria-label="Throne">
+          <Link to="/" className="portfolio-return">
+            Return to the throne
+          </Link>
+        </nav>
       )}
       <main id="court-content" ref={main} tabIndex={-1}>
         {home ? (
@@ -313,7 +372,7 @@ export default function App() {
                     quality={quality}
                     pointer={pointer.current}
                     onImpact={impact}
-                    onBannerSelect={enterProjects}
+                    onBannerSelect={enterRoom}
                     onBannerHover={(active) => {
                       meshHovered.current = active;
                       present();
@@ -358,7 +417,7 @@ export default function App() {
                     focused.current = false;
                     present();
                   }}
-                  onClick={() => enterProjects(label)}
+                  onClick={() => enterRoom(label)}
                   aria-label={
                     label === 'Projects'
                       ? 'Enter the Hall of Conquests to explore projects'
@@ -388,53 +447,24 @@ export default function App() {
             </div>
           </section>
         ) : project ? (
-          <section className="chamber">
-            <div className="chamber-scene" aria-hidden="true">
+          <Rooms
+            key={location.pathname}
+            model={room!.model}
+            slug={location.pathname.split('/')[2]}
+            art={(active, select) => (
               <SceneBoundary>
                 <Suspense fallback={null}>
-                  <ChamberScene />
+                  <ChamberScene
+                    model={room!.model}
+                    active={active}
+                    select={select}
+                    ready={reveal}
+                    lite={quality === 'LITE'}
+                  />
                 </Suspense>
               </SceneBoundary>
-            </div>
-
-            <div className="chamber-content">
-              <h1>
-                THE HALL OF
-                <br />
-                <span>CONQUESTS</span>
-              </h1>
-              <p className="lead">
-                Selected work in multilingual AI, geospatial analysis and
-                payment dispute workflows.
-              </p>
-              <div className="project-grid">
-                {projects.map((item) => (
-                  <article className="project-card" key={item.name}>
-                    <div className="artifact-glow" aria-hidden="true">
-                      ◇
-                    </div>
-                    <h2>{item.name}</h2>
-                    <h3>{item.subtitle}</h3>
-                    <p>{item.summary}</p>
-                    {item.stack && <p className="stack">{item.stack}</p>}
-                    <details>
-                      <summary>
-                        Project details
-                        <span className="sr-only"> for {item.name}</span>
-                      </summary>
-                      <p>{item.details}</p>
-                    </details>
-                    {item.source && (
-                      <a href={item.source}>View {item.name} on GitHub ↗</a>
-                    )}
-                  </article>
-                ))}
-              </div>
-              <Link className="return" to="/">
-                ← Return to throne
-              </Link>
-            </div>
-          </section>
+            )}
+          />
         ) : (
           <Suspense fallback={<p role="status">Loading portfolio…</p>}>
             <Portfolio />
@@ -442,8 +472,9 @@ export default function App() {
         )}
       </main>
       <div ref={veil} className="transition-veil" aria-hidden="true">
-        <div ref={frost} className="ice-cracks" />
+        <Gateway key={section} label={section} />
         {!reduced &&
+          section === 'Projects' &&
           Array.from({ length: 12 }, (_, index) => (
             <i className="ice-shard" key={index} />
           ))}

@@ -1,0 +1,155 @@
+.realm {
+  --accent: #96e1ff;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 50% 36%, #20253e, #090a16 75%);
+  padding: 96px 0 66px;
+}
+.realm-consul {
+  --accent: #e1cbff;
+}
+.realm-strategist,
+.realm-herald {
+  --accent: #ffce88;
+}
+.realm-duchess {
+  --accent: #ffa7ae;
+}
+.realm-head {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  padding: 0 15px;
+  pointer-events: none;
+}
+.realm-head p,
+.realm .plate {
+  font:
+    11px/1.6 Inter,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.19em;
+  color: var(--accent);
+}
+.realm h1 {
+  font:
+    clamp(32px, 5vw, 74px)/1.2 Cinzel,
+    Georgia,
+    serif;
+  color: #fff2dc;
+  margin: 8px auto 0;
+  text-shadow: 0 3px 24px #000;
+}
+.exhibition {
+  height: clamp(260px, 37vh, 480px);
+  margin: -14px auto -18px;
+  mask-image: linear-gradient(transparent, #000 19% 78%, transparent);
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--accent) 14%, transparent),
+    transparent 62%
+  );
+}
+.realm-content {
+  position: relative;
+  width: min(1180px, 90vw);
+  margin: auto;
+}
+.exhibit-tabs,
+.realm-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+}
+.realm-links {
+  margin-top: 30px;
+  justify-content: space-between;
+}
+.exhibit-tabs button,
+.realm-links a {
+  padding: 12px 6px;
+  min-height: 44px;
+  border-bottom: 1px solid #b99a6266;
+  color: #ecd5ac;
+  font:
+    16px Georgia,
+    serif;
+}
+.exhibit-tabs button[aria-pressed='true'],
+.exhibit-tabs button:hover {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.exhibit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(315px, 100%), 1fr));
+  gap: 18px;
+  list-style: none;
+}
+.realm .reading {
+  background: linear-gradient(135deg, #1a1d32ef, #10101eee);
+  padding: clamp(20px, 2.2vw, 36px);
+  border: 1px solid #cbb59145;
+  border-top: 2px solid #cbb59180;
+  max-width: 760px;
+  margin: 18px auto 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.reading[data-selected='true'] {
+  border-top-color: var(--accent);
+  box-shadow: 0 -12px 42px #747ac21a;
+}
+.reading h2 {
+  font:
+    clamp(23px, 2vw, 32px)/1.2 Georgia,
+    serif;
+  color: #fff1de;
+  margin: 8px 0;
+}
+.reading h2 button {
+  text-align: left;
+}
+.reading p {
+  color: #c3cadd;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 8px 0;
+}
+.reading a,
+.reading summary {
+  display: inline-block;
+  min-height: 44px;
+  padding: 12px 0;
+  color: var(--accent);
+  margin-right: 18px;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reading summary {
+  display: list-item;
+}
+.realm :focus-visible,
+.nazarick .menu :focus-visible {
+  outline: 2px solid #ffda93;
+  outline-offset: 4px;
+}
+@media (max-width: 680px) {
+  .realm {
+    padding-top: 85px;
+  }
+  .realm-head p {
+    font-size: 9px;
+  }
+  .exhibition {
+    height: 245px;
+  }
+  .exhibit-tabs {
+    gap: 3px 13px;
+  }
+  .realm-links a {
+    font-size: 14px;
+  }
+}

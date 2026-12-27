@@ -1,3 +1,4 @@
+import { Exhibits, type ExhibitProps } from './Exhibits';
 import { Bloom } from './Bloom';
 import { MarbleFloor } from './Marble';
 import { member } from './court';
@@ -293,23 +294,28 @@ function CameraRig({ pointer }: Pick<SceneProps, 'pointer'>) {
 
 const camera = { position: [0, 4.4, 9] as Point, fov: 43, near: 0.1, far: 110 };
 
-export function ChamberScene() {
+export function ChamberScene(props: ExhibitProps) {
   return (
-    <Canvas camera={camera} dpr={1} frameloop="demand" fallback={null}>
-      <Architecture chamber />
-      {[-3.5, 0, 3.5].map((x) => (
-        <group key={x}>
-          <Stone
-            position={[x, 0.55, -12]}
-            size={[1.65, 1.1, 1.65]}
-            color="#65798e"
-          />
-          <mesh position={[x, 2, -12]} rotation={[0, 0.4, 0.1]}>
-            <octahedronGeometry args={[0.58]} />
-            <meshStandardMaterial color="#a8dfff" emissive="#3c688c" />
-          </mesh>
-        </group>
-      ))}
+    <Canvas
+      camera={camera}
+      dpr={props.lite ? 1 : [1, 1.5]}
+      frameloop="demand"
+      fallback={null}
+    >
+      {props.lite ? (
+        <Architecture chamber />
+      ) : (
+        <>
+          <color attach="background" args={['#101326']} />
+          <fog attach="fog" args={['#100e24', 9, 28]} />
+          <hemisphereLight args={['#c4d2ff', '#845b72', 0.88]} />
+          <directionalLight position={[-3, 5, 1]} intensity={1.42} />
+          <MarbleFloor />
+          <Palace gallery quality="BALANCED" />
+          <Bloom />
+        </>
+      )}
+      <Exhibits {...props} />
     </Canvas>
   );
 }

@@ -190,7 +190,13 @@ function WindowLight() {
   );
 }
 
-export function Palace({ quality }: { quality: Quality }) {
+export function Palace({
+  quality,
+  gallery = false,
+}: {
+  quality: Quality;
+  gallery?: boolean;
+}) {
   const { scene } = useGLTF('/models/audience.glb');
   const renderer = useThree((state) => state.gl);
   const world = useThree((state) => state.scene);
@@ -204,6 +210,7 @@ export function Palace({ quality }: { quality: Quality }) {
   const architecture = useMemo(() => {
     const model = scene.clone();
     model.traverse((node) => {
+      if (gallery && /Sunburst|Vault/.test(node.name)) node.visible = false;
       if (node instanceof Mesh) {
         node.receiveShadow = true;
         if (node.material.name === 'glass') {
@@ -216,7 +223,7 @@ export function Palace({ quality }: { quality: Quality }) {
     });
     finish(model);
     return model;
-  }, [scene, glass]);
+  }, [scene, glass, gallery]);
   useEffect(() => {
     const room = new RoomEnvironment();
     const generator = new PMREMGenerator(renderer);
@@ -230,6 +237,13 @@ export function Palace({ quality }: { quality: Quality }) {
       env.dispose();
     };
   }, [renderer, world]);
+  if (gallery)
+    return (
+      <group position={[0, 0, -5.6]}>
+        <primitive object={architecture} />
+        <WindowLight />
+      </group>
+    );
   return (
     <>
       <primitive object={architecture} />
