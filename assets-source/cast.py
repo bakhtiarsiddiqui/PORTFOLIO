@@ -360,10 +360,14 @@ def character(index):
             ],
         )
         rig["impactSeconds"] = 0.24
+        # Distinct anticipation and rebound while maintaining the shared marker.
+        anticipation = [0, 0.405, 0.37, 0.435, 0.394, 0.421][index]
+        rebound = [0, 0.034, 0.059, 0.022, 0.043, 0.051][index]
+        lift = [0, 8, 5, 12, 11, 7][index]
         for label, frames, values in [
             ("raise", [0, 65], [0, 0.36]),
             ("hold", [0, 80], [0.36, 0.36]),
-            ("slam", [0, 24, 48], [0.36, -0.015, 0]),
+            ("slam", [0, lift, 24, 34, 48], [0.36, anticipation, -0.015, rebound, 0]),
             ("reset", [0, 50], [0.36, 0]),
         ]:
             clip(

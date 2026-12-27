@@ -5,7 +5,7 @@
     "path": "public/models/sovereign.glb",
     "source": "assets-source/blender/characters/sovereign.blend",
     "before": 2581620,
-    "bytes": 1079776,
+    "bytes": 1081156,
     "triangles": 65456,
     "materials": [
       "onyx",
@@ -31,7 +31,7 @@
     "path": "public/models/consul.glb",
     "source": "assets-source/blender/characters/consul.blend",
     "before": 2688000,
-    "bytes": 1121528,
+    "bytes": 1121156,
     "triangles": 68080,
     "materials": [
       "silk",
@@ -62,7 +62,7 @@
     "path": "public/models/warden.glb",
     "source": "assets-source/blender/characters/warden.blend",
     "before": 1963820,
-    "bytes": 789956,
+    "bytes": 789916,
     "triangles": 44496,
     "materials": [
       "cobalt",
@@ -89,7 +89,7 @@
     "path": "public/models/strategist.glb",
     "source": "assets-source/blender/characters/strategist.blend",
     "before": 1678644,
-    "bytes": 685664,
+    "bytes": 686232,
     "triangles": 38576,
     "materials": [
       "wine",
@@ -120,7 +120,7 @@
     "path": "public/models/duchess.glb",
     "source": "assets-source/blender/characters/duchess.blend",
     "before": 2159308,
-    "bytes": 892376,
+    "bytes": 892684,
     "triangles": 51912,
     "materials": [
       "wine",
@@ -151,7 +151,7 @@
     "path": "public/models/herald.glb",
     "source": "assets-source/blender/characters/herald.blend",
     "before": 1830860,
-    "bytes": 740040,
+    "bytes": 740404,
     "triangles": 41944,
     "materials": [
       "navy",
@@ -180,7 +180,7 @@
     "path": "public/models/audience.glb",
     "source": "assets-source/blender/environments/audience.blend",
     "before": 4807292,
-    "bytes": 2890204,
+    "bytes": 2890124,
     "triangles": 144064,
     "materials": [
       "basalt",
