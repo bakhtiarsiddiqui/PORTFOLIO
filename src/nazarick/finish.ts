@@ -2,6 +2,7 @@ import {
   CanvasTexture,
   Mesh,
   MeshStandardMaterial,
+  SkinnedMesh,
   RepeatWrapping,
   type Object3D,
 } from 'three';
@@ -48,12 +49,30 @@ export function finish(model: Object3D) {
       mat.emissiveIntensity > 1
     )
       return;
+    if (node instanceof SkinnedMesh && mat.name !== 'ink') {
+      // Keep specular highlights continuous across the two diffuse bands.
+      mat.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          `
+          float key = dot(normal,normalize(vec3(-0.65,0.55,0.63)));
+          float band = smoothstep(0.10,0.135,key);
+          float rim = pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+          vec3 edge = mix(vec3(1.,0.48,0.19),vec3(0.3,0.57,1.),smoothstep(-.2,.35,normal.x));
+          outgoingLight *= mix(vec3(.61,.62,.77),vec3(1.04),band);
+          outgoingLight += edge * rim * (.048+.22*max(0.,normal.y));
+          #include <opaque_fragment>
+        `,
+        );
+      };
+      mat.needsUpdate = true;
+    }
     const cloth = ['velvet', 'silk', 'wine'].includes(mat.name);
     if (['ink', 'skin', 'glass'].includes(mat.name)) return;
     mat.bumpMap = relief(
       cloth ? 'weave' : mat.name === 'inlay' ? 'chased' : 'stone',
     );
-    mat.bumpScale = cloth ? 0.0012 : 0.004;
+    mat.bumpScale = cloth ? 0.0009 : 0.0016;
     mat.roughnessMap = mat.bumpMap;
     mat.roughness = Math.min(1, mat.roughness * 1.35);
     mat.needsUpdate = true;

@@ -797,3 +797,34 @@
     font-size: 12px;
   }
 }
+
+.nazarick .nav-button {
+  background: linear-gradient(165deg, #1d1a2dda, #090916cd);
+  border-color: #b797634f;
+  border-block-color: #d8b98182;
+  color: #f0dfc6;
+}
+.nazarick .nav-button:is(:hover, :focus-visible, [aria-pressed='true'], [aria-expanded='true']) {
+  background: #433049;
+  border-color: #ffe0a9;
+}
+.nazarick .title-block {
+  text-shadow: 0 2px 8px #030212, 0 0 16px #060513;
+}
+.nazarick .banner-button {
+  position: relative;
+}
+@media (min-width: 621px) {
+  .nazarick .banner-button + .banner-button::after {
+    content: '';
+    position: absolute;
+    left: -2px;
+    top: calc(50% - 2px);
+    width: 5px;
+    height: 5px;
+    background: #d9ad69;
+    transform: rotate(45deg);
+    box-shadow: 0 0 9px #db9c62;
+    pointer-events: none;
+  }
+}

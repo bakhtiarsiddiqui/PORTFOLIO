@@ -1,16 +1,11 @@
+import { Bloom } from './Bloom';
+import { MarbleFloor } from './Marble';
 import { member } from './court';
 import { Palace } from './Palace';
 import { profiles, type Quality } from './quality';
 import { Suspense, useEffect, useMemo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import {
-  BoxGeometry,
-  CanvasTexture,
-  MathUtils,
-  RepeatWrapping,
-  SRGBColorSpace,
-  Vector3,
-} from 'three';
+import { BoxGeometry, MathUtils, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Actor } from './Actor';
 import { useCourt } from './store';
@@ -121,51 +116,6 @@ function Pillar({ x, z }: { x: number; z: number }) {
   );
 }
 
-function MarbleFloor() {
-  const texture = useMemo(() => {
-    const tile = document.createElement('canvas');
-    tile.width = tile.height = 256;
-    const context = tile.getContext('2d')!;
-    context.fillStyle = '#252632';
-    context.fillRect(0, 0, 256, 256);
-    for (let vein = -3; vein < 12; vein++) {
-      context.beginPath();
-      context.strokeStyle = vein % 4 === 0 ? '#555162' : '#32313f';
-      context.lineWidth = vein % 4 === 0 ? 1.15 : 0.5;
-      for (let x = 0; x <= 256; x += 4) {
-        const y =
-          vein * 28 +
-          x * 0.28 +
-          Math.sin(x / 32 + vein) * 14 +
-          Math.sin(x / 9) * 3;
-        if (x === 0) context.moveTo(x, y);
-        else context.lineTo(x, y);
-      }
-      context.stroke();
-    }
-    context.strokeStyle = '#13141c';
-    context.strokeRect(0.5, 0.5, 255, 255);
-    const map = new CanvasTexture(tile);
-    map.wrapS = map.wrapT = RepeatWrapping;
-    map.repeat.set(11, 20);
-    map.colorSpace = SRGBColorSpace;
-    return map;
-  }, []);
-  useEffect(() => () => texture.dispose(), [texture]);
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[34, 60]} />
-      <meshStandardMaterial
-        map={texture}
-        bumpMap={texture}
-        bumpScale={0.012}
-        roughness={0.23}
-        metalness={0.25}
-      />
-    </mesh>
-  );
-}
-
 function Architecture({ chamber = false }: { chamber?: boolean }) {
   return (
     <>
@@ -249,6 +199,17 @@ function SceneReady() {
     () => new URLSearchParams(location.search).has('profile'),
     [],
   );
+  const info = useThree((state) => state.gl.info);
+  useEffect(() => {
+    if (!report) return;
+    const previous = info.autoReset;
+    info.autoReset = false;
+    return () => {
+      info.autoReset = previous;
+      info.reset();
+    };
+  }, [info, report]);
+  // Snapshot the complete previous frame before Drei renders its reflection.
   useFrame(({ gl, scene }) => {
     if (!report) return;
     const stats = gl.info;
@@ -262,7 +223,8 @@ function SceneReady() {
       yaw: head?.rotation.y,
       pitch: head?.rotation.x,
     });
-  });
+    stats.reset();
+  }, -100);
   const canvas = useThree((state) => state.gl.domElement);
   useEffect(() => {
     const court = useCourt.getState();
@@ -295,13 +257,18 @@ function CameraRig({ pointer }: Pick<SceneProps, 'pointer'>) {
     const reduced = useCourt.getState().reduced;
     const narrow = size.width < 680;
 
+    if (view === 'floor') {
+      camera.position.set(1.15, 1.62, 15.1);
+      camera.lookAt(0, 1.36, 2);
+      return;
+    }
     if (view === 'throne' || view === 'wide' || view === 'warden') {
       const x = view === 'warden' ? 3.14 : 0;
-      const height = view === 'wide' ? 4.1 : view === 'warden' ? 2.16 : 2.83;
+      const height = view === 'wide' ? 2.82 : view === 'warden' ? 2.29 : 2.83;
       camera.position.set(
         x,
         height,
-        view === 'wide' ? 16 : view === 'warden' ? 6.55 : 4,
+        view === 'wide' ? 17 : view === 'warden' ? 7.28 : 4,
       );
       camera.lookAt(x, height, 0);
       return;
@@ -319,7 +286,7 @@ function CameraRig({ pointer }: Pick<SceneProps, 'pointer'>) {
       delta,
     );
     camera.position.z = Math.max(14, (15.3 * size.height) / size.width + 1.7);
-    camera.lookAt(0, narrow ? 2.3 : 2.45, 0);
+    camera.lookAt(0, narrow ? 2.3 : 2.29, 0);
   });
   return null;
 }
@@ -388,11 +355,12 @@ export default function World({
     >
       <Suspense fallback={null}>
         <Palace quality={quality} />
-        <MarbleFloor />
+        <MarbleFloor quality={quality} />
         <Actor {...props} kind="sovereign" position={[0, 1.05, 0]} />
         <Guardians {...props} />
         <CameraRig pointer={props.pointer} />
         <SceneReady />
+        {quality !== 'LITE' && <Bloom />}
       </Suspense>
     </Canvas>
   );

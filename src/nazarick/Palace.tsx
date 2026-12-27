@@ -3,6 +3,7 @@ import { useGLTF, Sparkles } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
+  Vector2,
   AdditiveBlending,
   CanvasTexture,
   Mesh,
@@ -85,22 +86,107 @@ function Brazier({ x, z }: { x: number; z: number }) {
         </mesh>
       ))}
       <group ref={flame} position-y={1.23}>
-        {[-1, 0, 1].map((i) => (
-          <mesh key={i} position={[i * 0.084, 0.1, 0]} rotation-z={i * 0.3}>
-            <octahedronGeometry args={[0.11]} />
-            <meshBasicMaterial color={i ? '#ff9d3c' : '#fffacc'} />
+        {[-2, -1, 0, 1, 2].map((i) => (
+          <mesh
+            key={i}
+            position={[i * 0.054, 0.026, 0]}
+            rotation-z={i * 0.185}
+            scale={[0.076, 0.44 - 0.079 * Math.abs(i), 0.076]}
+          >
+            <latheGeometry
+              args={[
+                [
+                  [0, 0],
+                  [0.79, 0.01],
+                  [1, 0.19],
+                  [0.92, 0.3],
+                  [0.67, 0.47],
+                  [0.45, 0.6],
+                  [0.21, 0.72],
+                  [0, 1],
+                ].map(([x, y]) => new Vector2(x, y)),
+                10,
+              ]}
+            />
+            <meshBasicMaterial
+              color={i ? '#ff7010' : '#fff6a6'}
+              toneMapped={false}
+            />
           </mesh>
         ))}
-        <mesh position-y={0.19} scale={[0.052, 0.24, 0.052]}>
-          <sphereGeometry args={[1, 8, 8]} />
-          <meshBasicMaterial color="#ffe496" />
-        </mesh>
       </group>
       <group position={[0, 1.46, 0.08]}>
-        <Falloff color="#ff9136" size={2.2} />
+        <Falloff color="#ff7022" size={2.8} />
       </group>
       <pointLight ref={light} position-y={1.6} color="#ff903f" distance={4} />
     </group>
+  );
+}
+
+function stainedGlass() {
+  const surface = document.createElement('canvas');
+  surface.width = surface.height = 512;
+  const ctx = surface.getContext('2d')!;
+  const paint = ctx.createLinearGradient(0, 0, 0, 512);
+  paint.addColorStop(0, '#170f41');
+  paint.addColorStop(0.29, '#5687ff');
+  paint.addColorStop(0.54, '#cabffb');
+  paint.addColorStop(0.77, '#426ccd');
+  paint.addColorStop(1, '#291c50');
+  ctx.fillStyle = paint;
+  ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 72; i++) {
+    const y = (i * 37) % 512;
+    const x = (i * 157) % 512;
+    ctx.fillStyle = i % 3 ? '#81d5ff29' : '#40237c50';
+    ctx.fill(new Path2D('M' + x + ' ' + y + ' l-92 -25 l92 -25 l92 25 Z'));
+  }
+  return new CanvasTexture(surface);
+}
+
+function WindowLight() {
+  const veil = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d')!;
+    for (let x = 0; x < 256; x++) {
+      const falloff = Math.sin((x * Math.PI) / 256) ** 2;
+      const strength =
+        falloff *
+        (0.62 +
+          0.23 * Math.cos(x * 0.14) +
+          0.13 * Math.cos(0.34 * x) +
+          0.02 * Math.sin(x * 4));
+      const ray = ctx.createLinearGradient(0, 0, 0, 256);
+      ray.addColorStop(0, 'transparent');
+      ray.addColorStop(0.28, 'rgba(155,185,255,' + strength + ')');
+      ray.addColorStop(1, 'transparent');
+      ctx.fillStyle = ray;
+      ctx.fillRect(x, 0, 1, 256);
+    }
+    return new CanvasTexture(canvas);
+  }, []);
+  useEffect(() => () => veil.dispose(), [veil]);
+  return (
+    <>
+      {[-1, 1].map((side) => (
+        <mesh
+          key={side}
+          position={[side * 3.2, 4, 0.92]}
+          rotation-z={side * -0.48}
+        >
+          <planeGeometry args={[3.4, 11]} />
+          <meshBasicMaterial
+            map={veil}
+            transparent
+            opacity={0.48}
+            depthWrite={false}
+            blending={AdditiveBlending}
+          />
+        </mesh>
+      ))}
+    </>
   );
 }
 
@@ -113,26 +199,30 @@ export function Palace({ quality }: { quality: Quality }) {
   const distance = useThree((state) =>
     Math.max(14, (15.3 * state.size.height) / state.size.width + 1.7),
   );
+  const glass = useMemo(stainedGlass, []);
+  useEffect(() => () => glass.dispose(), [glass]);
   const architecture = useMemo(() => {
     const model = scene.clone();
     model.traverse((node) => {
       if (node instanceof Mesh) {
         node.receiveShadow = true;
         if (node.material.name === 'glass') {
-          node.material.emissiveIntensity = 0.35;
+          node.material.emissiveMap = glass;
+          node.material.emissiveIntensity = 0.83;
+          node.material.needsUpdate = true;
           node.material.color.set('#22294e');
         }
       }
     });
     finish(model);
     return model;
-  }, [scene]);
+  }, [scene, glass]);
   useEffect(() => {
     const room = new RoomEnvironment();
     const generator = new PMREMGenerator(renderer);
     const env = generator.fromScene(room);
     world.environment = env.texture;
-    world.environmentIntensity = 0.58;
+    world.environmentIntensity = 0.27;
     generator.dispose();
     room.dispose();
     return () => {
@@ -143,22 +233,36 @@ export function Palace({ quality }: { quality: Quality }) {
   return (
     <>
       <primitive object={architecture} />
+      <WindowLight />
       {[-2.62, 3.14].map((x) => (
         <group key={x} position={[x, 0, 3.6]}>
           <Falloff ground color="#050318" size={2.5} />
         </group>
       ))}
       <group position={[0, 3.86, -0.19]}>
-        <Falloff color="#aa65ff" size={2.9} />
+        <Falloff color="#ba68ff" size={3.7} />
       </group>
+      <directionalLight position={[1, 4, -5]} color="#849dff" intensity={4.6} />
+      <pointLight
+        position={[3.1, 2.4, 4.7]}
+        intensity={1.25}
+        distance={2.5}
+        color="#72caff"
+      />
+      <pointLight
+        position={[-2.5, 2.4, 4.7]}
+        intensity={1.05}
+        distance={2.5}
+        color="#ffb881"
+      />
       <color attach="background" args={['#131426']} />
-      <fog attach="fog" args={['#24233b', distance - 2, distance + 18]} />
+      <fog attach="fog" args={['#171938', distance - 2, distance + 13]} />
       <hemisphereLight args={['#dae2ff', '#805f83', 0.65]} />
       <directionalLight
         key={quality}
         castShadow
         position={[-4, 8, 4]}
-        intensity={1.85}
+        intensity={1.27}
         color="#c6d9ff"
         shadow-mapSize={[settings.shadow, settings.shadow]}
         shadow-normalBias={0.018}
@@ -169,13 +273,13 @@ export function Palace({ quality }: { quality: Quality }) {
       />
       <pointLight
         position={[0, 4.5, 2]}
-        intensity={14}
+        intensity={9}
         color="#ffdfae"
         distance={6}
       />
       <pointLight
         position={[0, 3, -1.7]}
-        intensity={14}
+        intensity={9}
         color="#a753ff"
         distance={5}
       />
@@ -185,7 +289,7 @@ export function Palace({ quality }: { quality: Quality }) {
       {!reduced && (
         <Sparkles
           count={settings.dust}
-          size={2}
+          size={3}
           speed={0.23}
           scale={[13, 6, 6]}
           position={[0, 3, 1]}
