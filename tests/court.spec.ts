@@ -228,22 +228,106 @@ test('the 3D banner hit area presents and opens the gateway', async ({
 for (const [label, anchor] of [
   ['About', 'about'],
   ['Tech Stack', 'skills'],
-  ['Experience', 'capabilities'],
+  ['Experience', 'experience'],
   ['Contact', 'contact'],
 ]) {
   test(
-    label + ' guardian presents and reaches original content',
-    async ({ page }) => {
+    label + ' guardian presents and reaches its chamber',
+    async ({ page }, info) => {
       await page.goto('/');
       await expect(page.locator('.status')).toHaveText('', { timeout: 20000 });
       const guardian = page.getByRole('button', { name: label, exact: true });
       await guardian.focus();
       await expect(guardian).toHaveAttribute('data-state', 'present');
       await page.keyboard.press('Enter');
-      await expect(page).toHaveURL('/portfolio#' + anchor);
-      await expect(page.locator('#' + anchor)).toBeFocused();
+      await expect(guardian).toHaveAttribute('data-state', 'transition');
+      await page.waitForTimeout(240);
+      await screenshot(page, info, 'cover-' + anchor);
+      await expect(page).toHaveURL('/' + anchor);
+      await expect(page.locator('main')).toBeFocused();
+      await expect(page.locator('#realm-title')).toBeVisible();
+      await expect(page.locator('.transition-veil')).toHaveCSS('opacity', '0');
+      await expect(page.locator('.exhibition canvas')).toBeVisible();
       await page.goBack();
       await expect(page).toHaveURL('/');
     },
   );
 }
+
+test('Escape cancels a gateway and leaves the other guardians usable', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(banner(page)).toHaveAttribute('data-state', 'idle');
+  await banner(page).click();
+  await expect(banner(page)).toHaveAttribute('data-state', 'transition');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.transition-veil')).toHaveCSS('opacity', '0');
+  await page.waitForTimeout(850);
+  await expect(page).toHaveURL('/');
+  await page.getByRole('button', { name: 'Contact', exact: true }).click();
+  await expect(page).toHaveURL('/contact');
+  await expect(page.locator('a[href^="mailto:"]').first()).toHaveAttribute(
+    'href',
+    'mailto:bakhtiarsiddiqui2@gmail.com',
+  );
+});
+
+test('settings persist through reload, audio needs a fresh gesture and menu restores focus', async ({
+  page,
+}) => {
+  await page.goto('/about');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await menu.click();
+  await page.getByLabel('Quality').selectOption('LITE');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await page.getByRole('button', { name: 'Audio off' }).click();
+  await page.getByRole('button', { name: 'Reduce motion' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Audio off' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Reduce motion' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await menu.click();
+  await expect(page.getByLabel('Quality')).toHaveValue('LITE');
+  await page.getByRole('link', { name: 'Tech Stack' }).click();
+  await page.getByRole('button', { name: 'Frontend' }).click();
+  await page.getByRole('link', { name: /InfraImpact/ }).click();
+  await expect(page).toHaveURL('/projects/infraimpact');
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'InfraImpact',
+  );
+  await page.getByRole('link', { name: 'All projects →' }).click();
+  await expect(page.locator('details')).toHaveCount(3);
+});
+
+test('every chamber has a narrow HTML route with WebGL unavailable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      ...args: unknown[]
+    ) {
+      return type.startsWith('webgl')
+        ? null
+        : Reflect.apply(original, this, [type, ...args]);
+    } as typeof original;
+  });
+  for (const path of ['about', 'experience', 'projects', 'skills', 'contact']) {
+    await page.goto('/' + path);
+    await expect(page.locator('#realm-title')).toBeVisible();
+    await expect(page.locator('.realm-content .reading').first()).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(390);
+    await expect(
+      page.getByRole('link', { name: 'Direct portfolio ↗' }),
+    ).toHaveAttribute('href', '/portfolio');
+  }
+});

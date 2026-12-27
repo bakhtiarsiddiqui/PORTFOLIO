@@ -19,9 +19,7 @@ export default function Hero() {
               <div className="max-w-[720px]">
                 <h1 className="text-[clamp(4rem,9vw,8.3rem)] font-semibold uppercase leading-[0.88] tracking-[-0.07em] text-[var(--text-primary)]">
                   Bakhtiar
-                </h1>
-                <h1 className="text-[clamp(4rem,9vw,8.3rem)] font-semibold uppercase leading-[0.88] tracking-[-0.07em] text-[var(--accent)]">
-                  Siddiqui
+                  <span className="block text-[var(--accent)]">Siddiqui</span>
                 </h1>
               </div>
             </div>
@@ -67,7 +65,7 @@ export default function Hero() {
 
             <div className="flex items-center gap-4 pt-2">
               <a
-                href="https://github.com"
+                href="https://github.com/bakhtiarsiddiqui" aria-label="GitHub profile"
                 target="_blank"
                 rel="noreferrer"
                 className="border border-white/10 p-3 text-[var(--text-secondary)] transition hover:border-[rgba(242,168,28,0.22)] hover:text-[var(--text-primary)]"
@@ -75,7 +73,7 @@ export default function Hero() {
                 <GithubIcon className="h-5 w-5" />
               </a>
               <a
-                href="https://linkedin.com"
+                href="https://linkedin.com" aria-label="LinkedIn homepage"
                 target="_blank"
                 rel="noreferrer"
                 className="border border-white/10 p-3 text-[var(--text-secondary)] transition hover:border-[rgba(242,168,28,0.22)] hover:text-[var(--text-primary)]"

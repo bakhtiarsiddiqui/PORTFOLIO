@@ -19,7 +19,7 @@ function App() {
 
       <Navbar />
 
-      <main className="relative z-10">
+      <div className="relative z-10">
         <Hero />
         <Metrics />
         <Capabilities />
@@ -27,7 +27,7 @@ function App() {
         <LiveResumeMatcher />
         <Skills />
         <Contact />
-      </main>
+      </div>
     </div>
   );
 }

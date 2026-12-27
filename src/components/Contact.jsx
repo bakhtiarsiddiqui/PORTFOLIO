@@ -93,7 +93,7 @@ export default function Contact() {
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <a
-                href="https://github.com"
+                href="https://github.com/bakhtiarsiddiqui" aria-label="GitHub profile"
                 target="_blank"
                 rel="noreferrer"
                 className="button-secondary px-4 py-3"
@@ -101,7 +101,7 @@ export default function Contact() {
                 <GithubIcon className="h-4 w-4" /> GitHub
               </a>
               <a
-                href="https://linkedin.com"
+                href="https://linkedin.com" aria-label="LinkedIn homepage"
                 target="_blank"
                 rel="noreferrer"
                 className="button-secondary px-4 py-3"

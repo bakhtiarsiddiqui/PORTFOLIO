@@ -26,3 +26,6 @@ dist-ssr
 # Browser test output
 playwright-report/
 test-results/
+
+# Blender generator bytecode
+/assets-source/__pycache__/

@@ -45,9 +45,9 @@ export default function Capabilities() {
     <section id="capabilities" className="section-pad">
       <div className="page-shell">
         <div className="panel p-7 md:p-8">
-          <h3 className="text-xl font-semibold uppercase tracking-[-0.03em] text-[var(--accent)] md:text-2xl">
+          <h2 className="text-xl font-semibold uppercase tracking-[-0.03em] text-[var(--accent)] md:text-2xl">
             What makes the work click
-          </h3>
+          </h2>
           <p className="mt-3 section-copy max-w-3xl">
             The best portfolio systems are readable at two levels: technically
             sound under the hood and instantly understandable in the interface.
